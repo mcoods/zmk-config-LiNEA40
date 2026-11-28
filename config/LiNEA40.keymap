@@ -14,6 +14,7 @@
 #define FUNCTION 4
 #define SCROLL 5
 #define WIRELESS 6
+#define AUTOMOUSE 7
 
 //mouse cursol
 
@@ -52,7 +53,22 @@
     };
 };
 
+/ {
+    input_processors {
+        // オートマウス: トラックボールが動くと AUTOMOUSE レイヤーを有効化
+        // マウスボタン以外のキーを押すと即座に解除される
+        automouse_layer: automouse_layer {
+            compatible = "zmk,input-processor-temp-layer";
+            #input-processor-cells = <2>;
+            require-prior-idle-ms = <0>;
+            excluded-positions = <7 8 16 17 28>; // MB4 MB3 MB1 MB2 MB5
+        };
+    };
+};
+
 &trackball_listener {
+    input-processors = <&automouse_layer AUTOMOUSE 10000>; // タイムアウト10秒
+
     scroller {
         layers = <SCROLL>;
         input-processors =
@@ -69,11 +85,40 @@
         kana {
             bindings = <&kp LANG1>;
             key-positions = <21 22>;
+            layers = <0 1 2 3 4 5 6>;
         };
 
         eisu {
             bindings = <&kp LANG2>;
             key-positions = <27 28>;
+            layers = <0 1 2 3 4 5 6>;
+        };
+
+        // オートマウス中: デフォルトレイヤーに戻ってから LANG1/LANG2 を送る
+        kana_automouse {
+            bindings = <&to0_lang1>;
+            key-positions = <21 22>;
+            layers = <AUTOMOUSE>;
+        };
+
+        eisu_automouse {
+            bindings = <&to0_lang2>;
+            key-positions = <27 28>;
+            layers = <AUTOMOUSE>;
+        };
+    };
+
+    macros {
+        to0_lang1: to0_lang1 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&to 0>, <&kp LANG1>;
+        };
+
+        to0_lang2: to0_lang2 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&to 0>, <&kp LANG2>;
         };
     };
 
@@ -112,8 +157,8 @@
         MOUSE {
             bindings = <
 &trans           &kp F1  &kp F2   &kp F3   &kp F4                     &trans  &trans    &trans    &trans    &trans
-&kp PRINTSCREEN  &kp F5  &kp F6   &kp F7   &kp F8                     &trans  &mkp MB1  &mkp MB2  &trans    &trans
-&trans           &kp F9  &kp F10  &kp F11  &kp F12                    &trans  &mkp MB4  &mkp MB3  &mkp MB5  &trans
+&kp PRINTSCREEN  &kp F5  &kp F6   &kp F7   &kp F8                     &trans  &trans    &trans    &trans    &trans
+&trans           &kp F9  &kp F10  &kp F11  &kp F12                    &trans  &trans    &trans    &trans    &trans
 &trans           &trans  &trans   &trans   &trans   &trans    &trans  &trans            &trans    &trans    &trans
             >;
 
@@ -181,6 +226,19 @@
             >;
 
             sensor-bindings = <&inc_dec_kp RIGHT_ARROW LEFT_ARROW>;
+        };
+
+        //7
+
+        AUTOMOUSE {
+            bindings = <
+&trans  &trans  &trans  &trans  &trans                    &trans  &trans    &mkp MB4  &mkp MB3  &trans
+&trans  &trans  &trans  &trans  &trans                    &trans  &mkp MB1  &mkp MB2  &trans    &trans
+&trans  &trans  &trans  &trans  &trans                    &trans  &trans    &trans    &mkp MB5  &trans
+&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans            &trans    &trans    &trans
+            >;
+
+            sensor-bindings = <&mouse_scrl SCRL_DOWN SCRL_UP>;
         };
     };
 };
