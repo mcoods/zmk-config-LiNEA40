@@ -15,6 +15,7 @@
 #define SCROLL 5
 #define WIRELESS 6
 #define AUTOMOUSE 7
+#define GESTURE 8
 
 //mouse cursol
 
@@ -58,16 +59,36 @@
         // オートマウス: トラックボールが動くと AUTOMOUSE レイヤーを有効化
         // マウスボタン以外のキーを押すと即座に解除される
         automouse_layer: automouse_layer {
-            compatible = "zmk,input-processor-temp-layer";
+            compatible = "zmk,input-processor-automouse-layer"; // temp-layer のバグ修正版 (src/ 参照)
             #input-processor-cells = <2>;
             require-prior-idle-ms = <0>;
-            excluded-positions = <7 8 16 17 28>; // MB4 MB3 MB1 MB2 MB5
+            excluded-positions = <7 8 16 17 26>; // MB3 MB5 MB1 MB2 MB4
+        };
+
+        // ジェスチャー: GESTURE レイヤー中はカーソルを止め、ボールを転がした方向でショートカットを送る
+        // bindings の順番は 右, 左, 上, 下
+        trackball_gesture: trackball_gesture {
+            compatible = "zmk,input-processor-trackball-gesture";
+            #input-processor-cells = <0>;
+            bindings =
+                <&kp LC(LG(RIGHT))>, // 右: 次の仮想デスクトップ (Ctrl+Win+→)
+                <&kp LC(LG(LEFT))>,  // 左: 前の仮想デスクトップ (Ctrl+Win+←)
+                <&kp LG(TAB)>,       // 上: タスクビュー (Win+Tab)
+                <&kp LG(D)>;         // 下: デスクトップ表示 (Win+D)
+            threshold = <40>; // 発火までの移動量。小さいほど敏感
+            idle-ms = <250>;  // ボールがこの時間止まると次のジェスチャーを受け付ける
         };
     };
 };
 
 &trackball_listener {
     input-processors = <&automouse_layer AUTOMOUSE 10000>; // タイムアウト10秒
+
+    // GESTURE レイヤー中はカーソル移動の代わりにジェスチャー判定 (オートマウスも発動しない)
+    gesture {
+        layers = <GESTURE>;
+        input-processors = <&trackball_gesture>;
+    };
 
     scroller {
         layers = <SCROLL>;
@@ -144,8 +165,8 @@
         default_layer {
             bindings = <
 &kp Q           &kp L         &kp U               &kp COMMA  &kp PERIOD                               &kp F        &kp W  &kp R                &kp Y          &kp P
-&kp E           &kp I         &kp A               &kp O      &kp MINUS                                &kp K        &kp T  &kp N                &kp S          &lt 1 H
-&kp LEFT_SHIFT  &kp Z         &kp X               &kp C      &kp V                                    &kp G        &kp D  &kp M                &kp J          &lt 4 B
+&kp E           &kp I         &kp A               &kp O      &kp MINUS                                &kp K        &kp T  &kp N                &kp S          &lt SCROLL H
+&kp LEFT_SHIFT  &kp Z         &kp X               &kp C      &kp V                                    &kp G        &kp D  &kp M                &kp J          &lt GESTURE B
 &kp LCTRL       &kp LEFT_WIN  &mt LEFT_ALT GRAVE  &kp INS    &lt 1 ENTER  &lt 2 TAB    &kp BACKSPACE  &lt 3 SPACE         &lt 6 RIGHT_BRACKET  &kp BACKSLASH  &to 4
             >;
 
@@ -232,13 +253,24 @@
 
         AUTOMOUSE {
             bindings = <
-&trans  &trans  &trans  &trans  &trans                    &trans  &trans    &mkp MB4  &mkp MB3  &trans
+&trans  &trans  &trans  &trans  &trans                    &trans  &trans    &mkp MB3  &mkp MB5  &trans
 &trans  &trans  &trans  &trans  &trans                    &trans  &mkp MB1  &mkp MB2  &trans    &trans
-&trans  &trans  &trans  &trans  &trans                    &trans  &trans    &trans    &mkp MB5  &trans
+&trans  &trans  &trans  &trans  &trans                    &trans  &mkp MB4  &trans    &trans    &trans
 &trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans            &trans    &trans    &trans
             >;
 
             sensor-bindings = <&mouse_scrl SCRL_DOWN SCRL_UP>;
+        };
+
+        //8  B (右手下段の右端) 長押し中: トラックボールでジェスチャー入力
+
+        GESTURE {
+            bindings = <
+&trans  &trans  &trans  &trans  &trans                    &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans                    &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans                    &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans          &trans  &trans  &trans
+            >;
         };
     };
 };

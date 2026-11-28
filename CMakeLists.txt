@@ -1,0 +1,3 @@
+# LiNEA40 用の自作モジュール（トラックボールのジェスチャー入力）
+target_sources_ifdef(CONFIG_ZMK_INPUT_PROCESSOR_TRACKBALL_GESTURE app PRIVATE src/input_processor_trackball_gesture.c)
+target_sources_ifdef(CONFIG_ZMK_INPUT_PROCESSOR_AUTOMOUSE_LAYER app PRIVATE src/input_processor_automouse_layer.c)

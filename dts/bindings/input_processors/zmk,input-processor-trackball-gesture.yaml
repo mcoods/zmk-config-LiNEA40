@@ -1,0 +1,27 @@
+description: |
+  トラックボールの移動を上下左右のジェスチャーとして扱い、方向ごとのビヘイビアを1回だけ実行する。
+  X/Y の移動イベントはすべて消費されるため、このプロセッサが有効な間はカーソルが動かない。
+
+compatible: "zmk,input-processor-trackball-gesture"
+
+include: ip_zero_param.yaml
+
+properties:
+  bindings:
+    type: phandle-array
+    required: true
+    description: 右, 左, 上, 下 の順に4つのビヘイビア
+  threshold:
+    type: int
+    default: 40
+    description: ジェスチャーと判定するまでの移動量（センサーのカウント）
+  idle-ms:
+    type: int
+    default: 250
+    description: |
+      この時間ボールが止まると次のジェスチャーを受け付ける。
+      1回のフリックで1回だけ発火させるためのクールダウン。
+  tap-ms:
+    type: int
+    default: 30
+    description: ビヘイビアを押してから離すまでの時間
