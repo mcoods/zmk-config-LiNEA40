@@ -58,6 +58,7 @@
     input_processors {
         // オートマウス: トラックボールが動くと AUTOMOUSE レイヤーを有効化
         // マウスボタン以外のキーを押すと即座に解除される
+
         automouse_layer: automouse_layer {
             compatible = "zmk,input-processor-automouse-layer"; // temp-layer のバグ修正版 (src/ 参照)
             #input-processor-cells = <2>;
@@ -67,14 +68,19 @@
 
         // ジェスチャー: GESTURE レイヤー中はカーソルを止め、ボールを転がした方向でショートカットを送る
         // bindings の順番は 右, 左, 上, 下
+
         trackball_gesture: trackball_gesture {
             compatible = "zmk,input-processor-trackball-gesture";
             #input-processor-cells = <0>;
             bindings =
-                <&kp LC(LG(RIGHT))>, // 右: 次の仮想デスクトップ (Ctrl+Win+→)
-                <&kp LC(LG(LEFT))>,  // 左: 前の仮想デスクトップ (Ctrl+Win+←)
-                <&kp LG(TAB)>,       // 上: タスクビュー (Win+Tab)
-                <&kp LG(D)>;         // 下: デスクトップ表示 (Win+D)
+                <&kp LC(LG(RIGHT))>,
+                // 右: 次の仮想デスクトップ (Ctrl+Win+→),
+                <&kp LC(LG(LEFT))>,
+                // 左: 前の仮想デスクトップ (Ctrl+Win+←),
+                <&kp LG(TAB)>,
+                // 上: タスクビュー (Win+Tab),
+                <&kp LG(D)>;
+         // 下: デスクトップ表示 (Win+D)
             threshold = <40>; // 発火までの移動量。小さいほど敏感
             idle-ms = <250>;  // ボールがこの時間止まると次のジェスチャーを受け付ける
         };
@@ -83,8 +89,8 @@
 
 &trackball_listener {
     input-processors = <&automouse_layer AUTOMOUSE 10000>; // タイムアウト10秒
-
     // GESTURE レイヤー中はカーソル移動の代わりにジェスチャー判定 (オートマウスも発動しない)
+
     gesture {
         layers = <GESTURE>;
         input-processors = <&trackball_gesture>;
@@ -94,7 +100,7 @@
         layers = <SCROLL>;
         input-processors =
             <&zip_xy_transform INPUT_TRANSFORM_Y_INVERT>,
-            //スクロール方向を逆転,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+            //スクロール方向を逆転,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
             <&zip_xy_to_scroll_mapper>;
     };
 };
@@ -106,26 +112,30 @@
         kana {
             bindings = <&kp LANG1>;
             key-positions = <21 22>;
-            layers = <0 1 2 3 4 5 6>;
+            layers = <0 1 2 3 4 6 5>;
+        };
+
+        comma {
+            bindings = <&kp COMMA>;
+            key-positions = <27 26>;
+            layers = <0 1 2 3 4 6 5>;
+        };
+
+        // オートマウス中: デフォルトレイヤーに戻ってから LANG1/LANG2 を送る
+
+        period {
+            bindings = <&kp PERIOD>;
+            key-positions = <27 28>;
         };
 
         eisu {
             bindings = <&kp LANG2>;
-            key-positions = <27 28>;
-            layers = <0 1 2 3 4 5 6>;
+            key-positions = <22 23>;
         };
 
-        // オートマウス中: デフォルトレイヤーに戻ってから LANG1/LANG2 を送る
-        kana_automouse {
-            bindings = <&to0_lang1>;
-            key-positions = <21 22>;
-            layers = <AUTOMOUSE>;
-        };
-
-        eisu_automouse {
-            bindings = <&to0_lang2>;
-            key-positions = <27 28>;
-            layers = <AUTOMOUSE>;
+        hyphen {
+            bindings = <&kp MINUS>;
+            key-positions = <26 28>;
         };
     };
 
@@ -133,13 +143,13 @@
         to0_lang1: to0_lang1 {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            bindings = <&to 0>, <&kp LANG1>;
+            bindings = <&to 0 &kp LANG1>;
         };
 
         to0_lang2: to0_lang2 {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            bindings = <&to 0>, <&kp LANG2>;
+            bindings = <&to 0 &kp LANG2>;
         };
     };
 
@@ -165,28 +175,24 @@
         default_layer {
             bindings = <
 &kp Q           &kp L         &kp U               &kp COMMA  &kp PERIOD                               &kp F        &kp W  &kp R                &kp Y          &kp P
-&kp E           &kp I         &kp A               &kp O      &kp MINUS                                &kp K        &kp T  &kp N                &kp S          &lt SCROLL H
-&kp LEFT_SHIFT  &kp Z         &kp X               &kp C      &kp V                                    &kp G        &kp D  &kp M                &kp J          &lt GESTURE B
-&kp LCTRL       &kp LEFT_WIN  &mt LEFT_ALT GRAVE  &kp INS    &lt 1 ENTER  &lt 2 TAB    &kp BACKSPACE  &lt 3 SPACE         &lt 6 RIGHT_BRACKET  &kp BACKSLASH  &to 4
+&kp E           &kp I         &kp A               &kp O      &kp MINUS                                &kp K        &kp T  &kp N                &kp S          &lt 6 H
+&kp LEFT_SHIFT  &kp Z         &kp X               &kp C      &kp V                                    &kp G        &kp D  &kp M                &kp J          &lt 8 B
+&kp LCTRL       &kp LEFT_WIN  &mt LEFT_ALT GRAVE  &kp INS    &lt 1 ENTER  &lt 2 TAB    &kp BACKSPACE  &lt 3 SPACE         &lt 5 RIGHT_BRACKET  &kp BACKSLASH  &to 4
             >;
 
             sensor-bindings = <&mouse_scrl SCRL_DOWN SCRL_UP>;
         };
-
-        //1
 
         MOUSE {
             bindings = <
-&trans           &kp F1  &kp F2   &kp F3   &kp F4                     &trans  &trans    &trans    &trans    &trans
-&kp PRINTSCREEN  &kp F5  &kp F6   &kp F7   &kp F8                     &trans  &trans    &trans    &trans    &trans
-&trans           &kp F9  &kp F10  &kp F11  &kp F12                    &trans  &trans    &trans    &trans    &trans
-&trans           &trans  &trans   &trans   &trans   &trans    &trans  &trans            &trans    &trans    &trans
+&trans           &kp F1  &kp F2   &kp F3   &kp F4                     &trans  &trans  &trans  &trans  &trans
+&kp PRINTSCREEN  &kp F5  &kp F6   &kp F7   &kp F8                     &trans  &trans  &trans  &trans  &trans
+&trans           &kp F9  &kp F10  &kp F11  &kp F12                    &trans  &trans  &trans  &trans  &trans
+&trans           &trans  &trans   &trans   &trans   &trans    &trans  &trans          &trans  &trans  &trans
             >;
 
             sensor-bindings = <&mouse_scrl SCRL_DOWN SCRL_UP>;
         };
-
-        //2
 
         MARK {
             bindings = <
@@ -199,8 +205,6 @@
             sensor-bindings = <&re_kp C_VOLUME_DOWN C_VOLUME_UP>;
         };
 
-        //3
-
         CURSOR {
             bindings = <
 &kp ESCAPE  &kp RIGHT_BRACKET      &kp LS(N7)            &kp NON_US_HASH      &kp INT3                            &kp LS(EQUAL)     &kp PAGE_UP  &kp UP      &kp PAGE_DOWN  &trans
@@ -209,8 +213,6 @@
 &trans      &trans                 &trans                &trans               &trans            &trans    &trans  &trans                         &kp DOT     &kp ENTER      &kp QUESTION
             >;
         };
-
-        //4
 
         FUNCTION {
             bindings = <
@@ -223,7 +225,16 @@
             sensor-bindings = <&mouse_scrl SCRL_DOWN SCRL_UP>;
         };
 
-        //5
+        WIRELESS {
+            bindings = <
+&bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4                         &bt BT_SEL 0    &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4
+&trans        &trans        &trans        &trans        &trans                               &trans          &trans        &trans        &trans        &trans
+&trans        &trans        &trans        &trans        &trans                               &trans          &trans        &trans        &trans        &bt BT_CLR
+&trans        &trans        &trans        &trans        &trans        &trans    &bootloader  &studio_unlock                &trans        &trans        &bt BT_CLR_ALL
+            >;
+
+            sensor-bindings = <&inc_dec_kp RIGHT_ARROW LEFT_ARROW>;
+        };
 
         SCROLL {
             bindings = <
@@ -236,21 +247,6 @@
             sensor-bindings = <&inc_dec_kp DOWN_ARROW UP_ARROW>;
         };
 
-        //6
-
-        WIRELESS {
-            bindings = <
-&bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4                         &bt BT_SEL 0    &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4
-&trans        &trans        &trans        &trans        &trans                               &trans          &trans        &trans        &trans        &trans
-&trans        &trans        &trans        &trans        &trans                               &trans          &trans        &trans        &trans        &bt BT_CLR
-&trans        &trans        &trans        &trans        &trans        &trans    &bootloader  &studio_unlock                &trans        &trans        &bt BT_CLR_ALL
-            >;
-
-            sensor-bindings = <&inc_dec_kp RIGHT_ARROW LEFT_ARROW>;
-        };
-
-        //7
-
         AUTOMOUSE {
             bindings = <
 &trans  &trans  &trans  &trans  &trans                    &trans  &trans    &mkp MB3  &mkp MB5  &trans
@@ -261,8 +257,6 @@
 
             sensor-bindings = <&mouse_scrl SCRL_DOWN SCRL_UP>;
         };
-
-        //8  B (右手下段の右端) 長押し中: トラックボールでジェスチャー入力
 
         GESTURE {
             bindings = <
